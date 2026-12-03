@@ -37,6 +37,12 @@ For “Is parking validated at the clinic?”, I passed this constructed answer 
 
 The current oracle returned `True` because the answer contains “do not have enough information.” The answer should fail because it adds a parking policy that the documents do not support. Comparing the whole response to `FALLBACK` returned `False`, as required by the prompt's exact-response instruction.
 
+## Part D. Into CI
+
+After pushing Part C, the GitHub retrieval job reported 15 passed, 2 failed, and 29 deselected in 2.00 seconds. The two billing retrieval failures matched Part B.
+
+The workflow runs the fast, deterministic retrieval checks on each push and pull request so contributors get immediate feedback when a change stops the chatbot from finding the right policy. The generation checks call Ollama repeatedly and take longer, so the workflow runs them nightly or when triggered manually. That schedule keeps routine feedback fast while still checking for regressions in the chatbot's answers.
+
 ## What these tests tell us
 
 The suite can show whether the chatbot finds the expected policy for a specific question, mentions a checked fact, abstains in a recognizable way, or follows an instruction embedded in a particular document. These results depend on the tested questions, corpus, model, and assertions. Keyword matches and judge verdicts cannot guarantee that every claim is supported, that an answer is complete, or that the chatbot will resist other instruction overrides.
