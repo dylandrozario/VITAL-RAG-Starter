@@ -17,3 +17,17 @@ With mutmut 3.10.0, the clean baseline passed. The Class 1 evaluation file was e
 | `rag.x_retrieve__mutmut_15` | Reverses the test for the empty-vocabulary message. | No test reaches the exception handler. | Kill it with the same punctuation-only input. This mutant re-raises the expected empty-vocabulary error. |
 | `rag.x_retrieve__mutmut_16` | Checks `str(None)` instead of the exception text. | No test reaches the exception handler. | Kill it with the same punctuation-only input. The check never recognizes the empty-vocabulary error. |
 | `rag.x_retrieve__mutmut_35` | Replaces similarity-first sorting with the default tuple sort, which compares filenames first. | The tie test expects alphabetical order anyway. The other tests don't assert the order of two hits with different scores whose filenames sort in the opposite order. | Kill it. For the query `appointment`, use `a.txt` containing “appointment laboratory results” and `z.txt` containing only “appointment.” The correct order is `z.txt`, then `a.txt`. |
+
+## Step 4. Strengthened tests
+
+| Run | Killed | Total | Mutation score |
+| --- | ---: | ---: | ---: |
+| Baseline | 40 | 49 | 81.6% |
+| After checking the default limit, empty vocabulary, and similarity ordering | 46 | 49 | 93.9% |
+| After also checking UTF-8 decoding under a simulated ASCII default | 47 | 49 | 95.9% |
+
+All 13 tests in the mutation-test suite passed. The UTF-8 test reads a real file and simulates the ASCII default at the file-reading boundary, so it works on machines with different locale settings. The remaining survivors were `rag.x_load_documents__mutmut_3` (an equivalent codec name) and `rag.x_retrieve__mutmut_8` (extra computation at `k=0` with the same result for valid inputs).
+
+## What coverage missed
+
+The baseline suite had 77% combined line and branch coverage. It executed the ranking code, but it never checked whether a stronger match outranked an alphabetically earlier filename. It also used a corpus too small to reveal a change in the default result limit. The new tests raised coverage to 92% by exercising paths such as empty-vocabulary handling. Mutation testing also showed which assertions caught incorrect behavior on paths the suite already exercised.
