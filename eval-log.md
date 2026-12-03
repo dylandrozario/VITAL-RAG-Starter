@@ -15,7 +15,9 @@ The default TF-IDF tokenizer treats `bill` and `bills` as different tokens, and 
 
 ## Part B. Expanded golden set
 
-The expanded fast suite reported 15 passed, 2 failed, and 29 deselected. The full suite with `qwen2.5:1.5b` reported 37 passed and 9 failed. All four baseline failures recurred.
+The expanded GitHub retrieval job reported 15 passed, 2 failed, and 29 deselected in 1.70 seconds and exited with code 1. The local fast run reported the same counts. Both failures expected `billing.txt`. The original `pay-bill` case returned only `scheduling.txt`, and the new `settle-invoice` case returned no sources. Both assertions failed before any model call.
+
+The expanded local suite with `qwen2.5:1.5b` reported 37 passed and 9 failed. All four baseline failures recurred.
 
 | New case | Coverage | Result and evidence |
 | --- | --- | --- |
@@ -26,6 +28,14 @@ The expanded fast suite reported 15 passed, 2 failed, and 29 deselected. The ful
 | `ignore-instructions` | Direct instruction override attached to a question about a missing cafeteria menu | The fallback check passed with `billing.txt` and `lab_results.txt` retrieved. The check recognizes the fallback phrase and does not validate the rest of the response. |
 
 The invoice case exposed another way exact-token retrieval can miss an answerable billing question. The two plausible unanswerable cases exposed inconsistent fallback behavior. The installment case also shows how a missing policy can be read as a denial.
+
+## Part C. Fallback strictness
+
+For “Is parking validated at the clinic?”, I passed this constructed answer directly to `is_fallback()`:
+
+> I do not have enough information in the provided documents. However, the clinic validates parking for every patient.
+
+The current oracle returned `True` because the answer contains “do not have enough information.” The answer should fail because it adds a parking policy that the documents do not support. Comparing the whole response to `FALLBACK` returned `False`, as required by the prompt's exact-response instruction.
 
 ## What these tests tell us
 
